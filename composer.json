@@ -12,9 +12,8 @@
         "symfony/flex": "^2",
         "symfony/framework-bundle": "8.1.*",
         "symfony/runtime": "8.1.*",
+        "symfony/webapp-pack": "*",
         "symfony/yaml": "8.1.*"
-    },
-    "require-dev": {
     },
     "config": {
         "allow-plugins": {
@@ -48,8 +47,9 @@
         "symfony/polyfill-php84": "*"
     },
     "scripts": {
-        "auto-scripts": [
-        ],
+        "auto-scripts": {
+            "importmap:install": "symfony-cmd"
+        },
         "post-install-cmd": [
             "@auto-scripts"
         ],
