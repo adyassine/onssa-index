@@ -5,7 +5,8 @@
 #  PHP, php-fpm and Composer are assumed to be already installed.
 #
 #  Usage:
-#     make deploy
+#     make deploy    # full setup: nginx + composer install + cache
+#     make update    # pull latest changes and clean the cache
 # ============================================================================
 
 DEPLOY_PATH  ?= $(CURDIR)
@@ -35,3 +36,15 @@ deploy: ## Configure nginx, composer install, warm production cache
 	sudo chown -R www-data:www-data var
 
 	@echo "==> Deployed."
+
+.PHONY: update
+update: ## Pull the latest changes and clean the cache
+	@echo "==> Pulling latest changes…"
+	git pull --ff-only
+
+	@echo "==> Clearing & warming production cache…"
+	APP_ENV=prod php bin/console cache:clear --no-debug
+	APP_ENV=prod php bin/console cache:warmup --no-debug
+	sudo chown -R www-data:www-data var
+
+	@echo "==> Updated."
