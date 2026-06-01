@@ -10,7 +10,7 @@
 
 DEPLOY_PATH  ?= $(CURDIR)
 PHP_VERSION  ?= 8.4
-DOMAIN       ?= _
+DOMAIN       ?= onssa-index.dayflowers.ma
 PHP_SOCK     := /run/php/php$(PHP_VERSION)-fpm.sock
 
 .DEFAULT_GOAL := deploy
