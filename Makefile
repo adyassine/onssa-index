@@ -42,9 +42,8 @@ update: ## Pull the latest changes and clean the cache
 	@echo "==> Pulling latest changes…"
 	git pull --ff-only
 
-	@echo "==> Clearing & warming production cache…"
-	APP_ENV=prod php bin/console cache:clear --no-debug
-	APP_ENV=prod php bin/console cache:warmup --no-debug
-	sudo chown -R www-data:www-data var
+	@echo "==> Clearing & warming production cache as www-data…"
+	sudo -u www-data env APP_ENV=prod php bin/console cache:clear --no-debug
+	sudo -u www-data env APP_ENV=prod php bin/console cache:warmup --no-debug
 
 	@echo "==> Updated."
