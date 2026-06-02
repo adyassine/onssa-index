@@ -182,7 +182,7 @@
 <input type="checkbox" id="filtersToggle" class="drawer-toggle" aria-hidden="true">
 
 <div class="shell">
-    <main>
+    <main id="results">
         <div class="results-bar">
             <label for="filtersToggle" class="filters-btn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
@@ -318,4 +318,57 @@
             <button type="submit" class="btn-apply">Appliquer les filtres</button>
         </div>
     </form>
+
+<script>
+(() => {
+    const form = document.querySelector('.topbar form.search');
+    const input = form?.querySelector('input[name="q"]');
+    let results = document.getElementById('results');
+    const stat = document.querySelector('.topbar .stat b');
+    if (!form || !input || !results) return;
+
+    let timer = null;
+    let controller = null;
+
+    const run = () => {
+        if (controller) controller.abort();
+        controller = new AbortController();
+
+        const data = new FormData(form);
+        data.set('q', input.value);
+        data.delete('page');
+        const params = new URLSearchParams();
+        for (const [k, v] of data.entries()) {
+            if (v !== '') params.append(k, v);
+        }
+        const url = form.action + (params.toString() ? '?' + params : '');
+
+        fetch(url, { signal: controller.signal, headers: { 'X-Requested-With': 'fetch' } })
+            .then(r => r.text())
+            .then(html => {
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const fresh = doc.getElementById('results');
+                if (fresh) {
+                    results.replaceWith(fresh);
+                    results = fresh;
+                }
+                const freshStat = doc.querySelector('.topbar .stat b');
+                if (stat && freshStat) stat.textContent = freshStat.textContent;
+                history.replaceState(null, '', url);
+            })
+            .catch(err => { if (err.name !== 'AbortError') console.error(err); });
+    };
+
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(run, 200);
+    });
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearTimeout(timer);
+        run();
+    });
+})();
+</script>
 {% endblock %}
